@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\title{A base-21 counterexample to the inequality condition for regular Kaprekar cycles}
+\author{Leandre Rutz}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}Kay and Downes-Ward conjectured that a cumulative digit-count inequality proved in base 5 holds on every regular Kaprekar cycle in bases congruent to 1 modulo 4. We exhibit a 45-digit cycle of exact period three in base 21. At one of its members, two disjoint ranges of digits each occur 18 times, violating the proposed inequality. An elementary extension gives counterexamples at every odd width of at least 45 in the same base.\end{abstract}
+
+\section*{1. The proposed condition}
+
+At fixed width $n$ in base $b$, let $T(x)$ be the integer obtained by sorting the digits of $x$ in descending order and subtracting their ascending arrangement. Retain leading zeros. Write $B=b-1$ and let $k_i$ count the occurrences of digit $i$. Following [1, Definitions 3--5], a digit-count vector is regular if every entry is positive and $k_B>k_0$. A cycle is regular if all its members are regular. A regular cycle is primitive if every member has exactly one zero digit.
+
+
+After Theorem 14, Kay and Downes-Ward [1, p. 18] conjecture that, whenever $b\equiv1\pmod4$, every member of a regular cycle satisfies their condition (15): for every $0\le i<j\le B$, one must have $\sum_{d=0}^{i}k_d\ne\sum_{d=j}^{B}k_d$. The authors prove this in base 5 (Theorem 13) and report testing base 9 up to 35 digits.
+
+
+\section*{2. A cycle of period three}
+
+\textit{Theorem.} The base-21 transformation has a primitive three-cycle of width 45 that violates condition (15).
+
+
+\textit{Proof.} Use A through K for the digits 10 through 20. The following numerals are written most significant digit first. The last column gives the counts of digits 0 through K in that order, one decimal character per count.
+
+
+\begingroup\scriptsize
+
+\begin{verbatim}
+
+x  KJIHGGFEDCBA988765320KKKJIHFEDCCBA98765443211  122222223222322222224
+y  KJJIHGFEDCBA9876553320KJIHHFFEDCBA98765432111  132313222222222313232
+z  KJIIHGFEEDBAA987654320KJIHGFEDCBAA97665432211  123222321242123222322
+
+\end{verbatim}
+
+\endgroup
+
+Sorting and subtracting gives T(x) = y, T(y) = z and T(z) = x. Section 3 reproduces all three subtractions. The numerals are distinct, so the least period is three. Every digit occurs in each numeral. Each has one zero and at least two copies of K. The cycle is therefore primitive and regular.
+
+
+In $x$ the counts from 0 through 8 sum to $1+7\cdot2+3=18$. The counts from 13 through 20 sum to $7\cdot2+4=18$. Since $8<13$ and $21\equiv1\pmod4$, $x$ contradicts (15). Moreover, digit 4 occurs only once in $y$, contradicting the accompanying prediction that each nonzero digit occurs at least twice.\hfill$\square$
+
+
+\newpage
+
+\section*{3. Exact verification}
+
+This Python 3 certificate evaluates the map on the numerals themselves using integer arithmetic. In each displayed transition the final assertion compares the full numerical values.
+
+
+\begingroup\small
+
+\begin{verbatim}
+
+digits = "0123456789ABCDEFGHIJK"
+cycle = (
+    "KJIHGGFEDCBA988765320KKKJIHFEDCCBA98765443211",
+    "KJJIHGFEDCBA9876553320KJIHHFFEDCBA98765432111",
+    "KJIIHGFEEDBAA987654320KJIHGFEDCBAA97665432211",
+)
+assert len(set(cycle)) == 3
+for i, word in enumerate(cycle):
+    counts = [word.count(digit) for digit in digits]
+    assert len(word) == 45 and min(counts) > 0
+    assert counts[0] == 1 and counts[-1] > counts[0]
+    if i == 0:
+        assert sum(counts[:9]) == sum(counts[13:]) == 18
+    ascending = "".join(sorted(word))
+    image = int(ascending[::-1], 21) - int(ascending, 21)
+    assert image == int(cycle[(i + 1) % 3], 21)
+
+\end{verbatim}
+
+\endgroup
+
+\section*{4. Counterexamples at infinitely many widths}
+
+The extension below is the endpoint-digit addition of [1, Corollary 8(ii)], specialized to this cycle. We give the digit calculation to show why the violation persists.
+
+
+Adjoin one 0 and one K to a width-$n$ digit multiset. If its old sorted difference is $u$, its new sorted difference is $20\cdot21^{n+1}+21u-20$. Indeed, the descending arrangement acquires a leading K and a trailing 0, while the ascending arrangement acquires a leading 0 and a trailing K.
+
+
+Every sorted difference on this cycle ends in 1, since its units digit is $0-20$ modulo 21. Rewrite the new difference as $20\cdot21^{n+1}+21(u-1)+1$. Its digits are a leading K, the $n$ digits of $u$ with the last 1 changed to 0, and a trailing 1. Its digit multiset therefore gains exactly one 0 and one K. Addition commutes with each of the three transitions on digit counts. The three distinct count vectors stay distinct, and their sorted differences give a three-cycle of numerals.
+
+
+After $s$ additions both sums in the counterexample equal $18+s$. Regularity persists because both endpoint counts increase by $s$. This proves the claim at every width $45+2s$ for integers $s\ge0$. The separate conjecture in [1] concerning primitive proper fixed points remains outside the scope of this example.
+
+
+\section*{Reference}
+
+[1] A. Kay and K. Downes-Ward, \href{https://cs.uwaterloo.ca/journals/JIS/VOL25/Kay/kay5.html}{\textit{Fixed Points and Cycles of the Kaprekar Transformation: 1. Odd Bases}}, Journal of Integer Sequences 25 (2022), Article 22.6.7.
+
+
+
+
+\end{document}
